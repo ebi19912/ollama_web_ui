@@ -1,0 +1,13 @@
+*.pyc
+__pycache__/
+data/
+*.db
+.env
+auth_data/
+chat_data/
+shared_models/
+offline_bundle/
+*.gguf
+*.bin
+*.tar
+*.zip

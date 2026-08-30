@@ -1,0 +1,62 @@
+/* Dark Syntax Highlighting Theme for Offline Ollama Web UI */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 14px;
+  background: #18181b;
+  color: #e4e4e7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 13.5px;
+  line-height: 1.6;
+  border-radius: 0 0 8px 8px;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #71717a;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: #fb923c;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #4ade80;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.hljs-function {
+  color: #38bdf8;
+}
+
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #facc15;
+}
+
+.hljs-meta {
+  color: #f472b6;
+}
+
+.hljs-attr {
+  color: #93c5fd;
+}

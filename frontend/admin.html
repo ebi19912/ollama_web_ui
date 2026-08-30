@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت و پیکربندی سرور هوش مصنوعی</title>
+    <style>
+        :root {
+            --bg-base: #0b0f19;
+            --bg-card: #151d2e;
+            --bg-card-subtle: #1e293b;
+            --border-card: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Vazirmatn', Tahoma, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-family); }
+        body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; padding: 24px; }
+
+        .admin-layout { max-width: 1200px; margin: 0 auto; }
+
+        /* Header */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .header-title-box { display: flex; align-items: center; gap: 12px; }
+        .admin-badge { background: #8b5cf6; color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+        .admin-title { font-size: 22px; font-weight: 700; }
+
+        .header-actions { display: flex; gap: 10px; }
+        .btn-action {
+            padding: 9px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-action:hover { border-color: var(--primary); transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-muted); }
+        .stat-value { font-size: 26px; font-weight: 700; }
+        .stat-progress-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+        .stat-progress-bar { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.4s ease; }
+        .stat-sub { font-size: 12px; color: var(--text-muted); }
+
+        /* Tabs */
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-card);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-nav-btn {
+            padding: 12px 18px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        /* Card Section */
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+        .form-input, .form-select, .form-textarea {
+            padding: 11px 14px;
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 13.5px;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
+        .form-textarea { font-family: monospace; font-size: 13px; line-height: 1.5; direction: ltr; }
+
+        /* Upload Area */
+        .upload-dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-dropzone:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.05); }
+        .upload-icon { width: 44px; height: 44px; color: var(--primary); margin-bottom: 10px; }
+        .upload-text { font-size: 14.5px; font-weight: 600; margin-bottom: 4px; }
+        .upload-sub { font-size: 12px; color: var(--text-muted); }
+
+        .progress-box {
+            background: var(--bg-card-subtle);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th, td { padding: 12px 14px; text-align: start; border-bottom: 1px solid var(--border-card); }
+        th { color: var(--text-muted); font-weight: 600; background: rgba(255,255,255,0.02); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .badge-status { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-admin { background: rgba(139, 92, 246, 0.2); color: #c084fc; }
+
+        .btn-table-del {
+            padding: 5px 10px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 6px;
+            color: #f87171;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-table-del:hover { background: var(--danger); color: white; }
+
+        .btn-table-action {
+            padding: 5px 10px;
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-table-action:hover { border-color: var(--primary); }
+
+        .status-msg {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 14px;
+            font-size: 13.5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-title-box">
+                <span class="admin-badge">ADMIN</span>
+                <h1 class="admin-title">مدیریت زیرساخت هوش مصنوعی محلی</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-action" onclick="refreshAll()" title="بروزرسانی داده‌ها">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    <span>بروزرسانی</span>
+                </button>
+                <button class="btn-action btn-primary" onclick="window.location.href='/user.html'">
+                    <span>بازگشت به چت</span>
+                </button>
+                <button class="btn-action btn-danger" onclick="logout()">
+                    <span>خروج</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>پردازنده (CPU)</span>
+                    <span id="cpuCores">0 هسته</span>
+                </div>
+                <div class="stat-value" id="cpuPercent">0%</div>
+                <div class="stat-progress-bg">
+                    <div class="stat-progress-bar" id="cpuBar" style="width: 0%;"></div>
+                </div>
+                <div class="stat-sub">وضعیت بار پردازشی سرور</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>حافظه موقت (RAM)</span>
+                    <span id="ramUsageText">0 / 0 GB</span>
+                </div>
+                <div class="stat-value" id="ramPercent">0%</div>
+                <div class="stat-progress-bg">
+                    <div class="stat-progress-bar" id="ramBar" style="width: 0%;"></div>
+                </div>
+                <div class="stat-sub" id="ramFreeText">در دسترس: 0 GB</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>فضای ذخیره‌سازی مدل‌ها</span>
+                    <span id="diskUsageText">0 / 0 GB</span>
+                </div>
+                <div class="stat-value" id="diskPercent">0%</div>
+                <div class="stat-progress-bg">
+                    <div class="stat-progress-bar" id="diskBar" style="width: 0%;"></div>
+                </div>
+                <div class="stat-sub" id="diskFreeText">فضای آزاد: 0 GB</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span>موتور هوش مصنوعی Ollama</span>
+                    <span class="badge-status badge-success" id="ollamaStatusBadge">آنلاین</span>
+                </div>
+                <div class="stat-value" id="activeModelsCount" style="font-size: 20px;">0 مدل فعال</div>
+                <div class="stat-sub" id="ollamaVersionText">نسخه: در حال بررسی...</div>
+                <div class="stat-sub" id="loadedVramText">مدل‌های لود شده در حافظه: ۰</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+            <button class="tab-nav-btn active" onclick="switchTab('models-tab')">مدیریت مدل‌های Ollama</button>
+            <button class="tab-nav-btn" onclick="switchTab('gguf-tab')">فایل‌های خام GGUF</button>
+            <button class="tab-nav-btn" onclick="switchTab('create-tab')">استودیو ساخت Modelfile</button>
+            <button class="tab-nav-btn" onclick="switchTab('users-tab')">مدیریت کاربران</button>
+        </nav>
+
+        <!-- TAB 1: Ollama Models -->
+        <div id="models-tab" class="tab-pane">
+            <div class="section-card">
+                <div class="section-title">
+                    <span>مدل‌های نصب شده و آماده استفاده در Ollama</span>
+                    <button class="btn-action" onclick="loadOllamaModels()">تازه سازی</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="ollamaModelsTable">
+                        <thead>
+                            <tr>
+                                <th>نام مدل</th>
+                                <th>حجم</th>
+                                <th>کوانتیزاسیون / فرمت</th>
+                                <th>تاریخ ایجاد</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: GGUF Files -->
+        <div id="gguf-tab" class="tab-pane" style="display: none;">
+            <div class="section-card">
+                <div class="section-title">
+                    <span>آپلود فایل مدل آفلاین (.gguf)</span>
+                </div>
+
+                <div class="upload-dropzone" onclick="document.getElementById('ggufFileInput').click()">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <div class="upload-text">برای آپلود فایل GGUF کلیک کنید یا فایل را بکشید و رها کنید</div>
+                    <div class="upload-sub">پشتیبانی از فایل‌های با حجم بالا (پشتیبانی تا ۵۰ گیگابایت)</div>
+                    <input type="file" id="ggufFileInput" accept=".gguf,.bin" style="display: none;" onchange="handleFileUpload(this.files[0])">
+                </div>
+
+                <div id="uploadProgressBox" class="progress-box">
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+                        <span id="uploadFileName">در حال آپلود...</span>
+                        <span id="uploadProgressText">0%</span>
+                    </div>
+                    <div class="stat-progress-bg">
+                        <div class="stat-progress-bar" id="uploadProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="uploadStatusMsg" class="status-msg"></div>
+
+                <div class="section-title" style="margin-top: 24px;">
+                    <span>فایل‌های موجود در دایرکتوری اشتراکی (/shared_models)</span>
+                </div>
+                <div class="table-responsive">
+                    <table id="ggufFilesTable">
+                        <thead>
+                            <tr>
+                                <th>نام فایل</th>
+                                <th>حجم</th>
+                                <th>آخرین تغییر</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Modelfile Studio -->
+        <div id="create-tab" class="tab-pane" style="display: none;">
+            <div class="section-card">
+                <div class="section-title">
+                    <span>ایجاد مدل جدید در Ollama از روی فایل GGUF</span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">الگوی معماری مدل (Architecture Preset)</label>
+                        <select id="presetSelect" class="form-select" onchange="applyArchitecturePreset()">
+                            <option value="custom">الگوی دستی / سفارشی (Custom)</option>
+                            <option value="llama3">Meta Llama 3 / 3.1 / 3.2 / 3.3</option>
+                            <option value="qwen25">Qwen 2.5 / Qwen 2.5 Coder</option>
+                            <option value="deepseek_r1">DeepSeek-R1 (Distill)</option>
+                            <option value="gemma2">Google Gemma 2</option>
+                            <option value="mistral">Mistral / Mixtral</option>
+                            <option value="phi3">Microsoft Phi-3 / Phi-3.5</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">انتخاب فایل GGUF آپلود شده</label>
+                        <select id="ggufSelect" class="form-select" onchange="updateModelfileContent()">
+                            <option value="">ابتدا یک فایل را انتخاب کنید...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">نام مدل در Ollama (مثال: qwen2.5-7b یا llama3.2-fa)</label>
+                        <input type="text" id="modelNameInput" class="form-input" placeholder="نام دلخواه برای مدل">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">اندازه زمینه (Context Window - num_ctx)</label>
+                        <select id="ctxSelect" class="form-select" onchange="updateModelfileContent()">
+                            <option value="4096">4,096 توکن</option>
+                            <option value="8192" selected>8,192 توکن</option>
+                            <option value="16384">16,384 توکن</option>
+                            <option value="32768">32,768 توکن</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">دستورالعمل سیستمی پیش‌فرض مدل (SYSTEM)</label>
+                        <input type="text" id="modelSystemPromptInput" class="form-input" value="شما یک دستیار هوش مصنوعی فارسی‌زبان و بسیار توانمند، دقیق و محترم هستید." oninput="updateModelfileContent()">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">محتوای کامل Modelfile (قابل ویرایش مستقیم)</label>
+                        <textarea id="modelfileContentTextarea" class="form-textarea" rows="8" placeholder="FROM /shared_models/model.gguf"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn-action btn-primary" id="btnCreateModel" onclick="submitCreateModel()" style="padding: 12px 24px;">
+                    <span>ساخت و بارگذاری مدل در Ollama</span>
+                </button>
+
+                <div id="createStatusMsg" class="status-msg"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: User Management -->
+        <div id="users-tab" class="tab-pane" style="display: none;">
+            <div class="section-card">
+                <div class="section-title">
+                    <span>مدیریت کاربران و دسترسی‌ها</span>
+                    <button class="btn-action" onclick="loadUsers()">تازه سازی لیست</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>شناسه</th>
+                                <th>نام کاربری</th>
+                                <th>نقش کاربری</th>
+                                <th>تاریخ ثبت‌نام</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/';
+
+        let availableGgufFiles = [];
+
+        const architectureTemplates = {
+            llama3: {
+                template: `TEMPLATE """{{ if .System }}<|start_header_id|>system<|end_header_id|>\n\n{{ .System }}<|eot_id|>{{ end }}{{ if .Prompt }}<|start_header_id|>user<|end_header_id|>\n\n{{ .Prompt }}<|eot_id|>{{ end }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ .Response }}<|eot_id|>"""`,
+                stop: `PARAMETER stop "<|start_header_id|>"\nPARAMETER stop "<|end_header_id|>"\nPARAMETER stop "<|eot_id|>"`
+            },
+            qwen25: {
+                template: `TEMPLATE """{{ if .System }}<|im_start|>system\n{{ .System }}<|im_end|>\n{{ end }}{{ if .Prompt }}<|im_start|>user\n{{ .Prompt }}<|im_end|>\n{{ end }}<|im_start|>assistant\n{{ .Response }}<|im_end|>"""`,
+                stop: `PARAMETER stop "<|im_start|>"\nPARAMETER stop "<|im_end|>"`
+            },
+            deepseek_r1: {
+                template: `TEMPLATE """{{ if .System }}{{ .System }}\n\n{{ end }}User: {{ .Prompt }}\n\nAssistant: {{ .Response }}"""`,
+                stop: `PARAMETER stop "User:"\nPARAMETER stop "Assistant:"`
+            },
+            gemma2: {
+                template: `TEMPLATE """<start_of_turn>user\n{{ if .System }}{{ .System }}\n\n{{ end }}{{ .Prompt }}<end_of_turn>\n<start_of_turn>model\n{{ .Response }}<end_of_turn>"""`,
+                stop: `PARAMETER stop "<start_of_turn>"\nPARAMETER stop "<end_of_turn>"`
+            },
+            mistral: {
+                template: `TEMPLATE """[INST] {{ if .System }}{{ .System }}\n\n{{ end }}{{ .Prompt }} [/INST] {{ .Response }}"""`,
+                stop: `PARAMETER stop "[INST]"\nPARAMETER stop "[/INST]"`
+            },
+            phi3: {
+                template: `TEMPLATE """{{ if .System }}<|system|>\n{{ .System }}<|end|>\n{{ end }}{{ if .Prompt }}<|user|>\n{{ .Prompt }}<|end|>\n{{ end }}<|assistant|>\n{{ .Response }}<|end|>"""`,
+                stop: `PARAMETER stop "<|end|>"\nPARAMETER stop "<|user|>"\nPARAMETER stop "<|assistant|>"`
+            }
+        };
+
+        async function init() {
+            // Verify admin rights
+            try {
+                const res = await fetch('/api/auth/verify_admin', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) {
+                    alert('دسترسی مجاز نیست. این صفحه فقط برای مدیران سیستم است.');
+                    window.location.href = '/user.html';
+                    return;
+                }
+            } catch (e) {
+                window.location.href = '/';
+                return;
+            }
+
+            await refreshAll();
+        }
+
+        async function refreshAll() {
+            await Promise.all([
+                loadStats(),
+                loadOllamaModels(),
+                loadGgufFiles(),
+                loadUsers()
+            ]);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const d = await res.json();
+                    // CPU
+                    document.getElementById('cpuPercent').textContent = `${d.cpu.percent}%`;
+                    document.getElementById('cpuCores').textContent = `${d.cpu.cores} هسته`;
+                    document.getElementById('cpuBar').style.width = `${d.cpu.percent}%`;
+
+                    // RAM
+                    document.getElementById('ramPercent').textContent = `${d.memory.percent}%`;
+                    document.getElementById('ramUsageText').textContent = `${d.memory.used_formatted} / ${d.memory.total_formatted}`;
+                    document.getElementById('ramFreeText').textContent = `در دسترس: ${d.memory.free_formatted}`;
+                    document.getElementById('ramBar').style.width = `${d.memory.percent}%`;
+
+                    // Disk
+                    document.getElementById('diskPercent').textContent = `${d.disk.percent}%`;
+                    document.getElementById('diskUsageText').textContent = `${d.disk.used_formatted} / ${d.disk.total_formatted}`;
+                    document.getElementById('diskFreeText').textContent = `فضای آزاد: ${d.disk.free_formatted}`;
+                    document.getElementById('diskBar').style.width = `${d.disk.percent}%`;
+
+                    // Ollama
+                    const badge = document.getElementById('ollamaStatusBadge');
+                    if (d.ollama.online) {
+                        badge.className = 'badge-status badge-success';
+                        badge.textContent = 'آنلاین';
+                    } else {
+                        badge.className = 'badge-status badge-warning';
+                        badge.textContent = 'عدم پاسخگویی';
+                    }
+                    document.getElementById('ollamaVersionText').textContent = `نسخه: ${d.ollama.version}`;
+                    const running = d.ollama.running_models || [];
+                    document.getElementById('loadedVramText').textContent = `مدل‌های فعال در VRAM: ${running.length}`;
+                }
+            } catch(e) {}
+        }
+
+        async function loadOllamaModels() {
+            const tbody = document.querySelector('#ollamaModelsTable tbody');
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">در حال دریافت لیست مدل‌ها...</td></tr>';
+
+            try {
+                const res = await fetch('/api/admin/ollama_models', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const models = data.models || [];
+                    document.getElementById('activeModelsCount').textContent = `${models.length} مدل نصب شده`;
+
+                    tbody.innerHTML = '';
+                    if (models.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">هیچ مدلی در Ollama نصب نیست.</td></tr>';
+                        return;
+                    }
+
+                    models.forEach(m => {
+                        const details = m.details || {};
+                        const quant = details.quantization_level || 'نامشخص';
+                        const format = details.format || '';
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${m.name}</strong></td>
+                            <td>${m.size_formatted}</td>
+                            <td><span class="badge-status badge-warning">${quant} ${format}</span></td>
+                            <td>${m.modified_formatted || '-'}</td>
+                            <td>
+                                <button class="btn-table-del" onclick="deleteOllamaModel('${m.name}')">حذف مدل</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: var(--danger); text-align: center;">خطا در دریافت لیست مدل‌ها</td></tr>';
+            }
+        }
+
+        async function deleteOllamaModel(name) {
+            if (!confirm(`آیا از حذف کامل مدل '${name}' از موتور Ollama اطمینان دارید؟`)) return;
+            try {
+                const res = await fetch(`/api/admin/delete_model/${encodeURIComponent(name)}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    loadOllamaModels();
+                    loadStats();
+                } else {
+                    alert('خطا در حذف مدل');
+                }
+            } catch(e) {
+                alert('خطا در ارتباط با سرور');
+            }
+        }
+
+        async function loadGgufFiles() {
+            const tbody = document.querySelector('#ggufFilesTable tbody');
+            const select = document.getElementById('ggufSelect');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">در حال دریافت فایل‌ها...</td></tr>';
+
+            try {
+                const res = await fetch('/api/admin/uploaded_files', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    availableGgufFiles = data.files || [];
+
+                    // Populate Table
+                    tbody.innerHTML = '';
+                    select.innerHTML = '<option value="">یک فایل را انتخاب کنید...</option>';
+
+                    if (availableGgufFiles.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">هنوز فایلی آپلود نشده است.</td></tr>';
+                        return;
+                    }
+
+                    availableGgufFiles.forEach(f => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong style="direction: ltr; display: inline-block;">${f.filename}</strong></td>
+                            <td>${f.size_formatted}</td>
+                            <td>${f.modified}</td>
+                            <td>
+                                <button class="btn-table-action" onclick="useGgufInStudio('${f.path}')">انتخاب برای ساخت</button>
+                                <button class="btn-table-del" onclick="deleteGgufFile('${f.filename}')" style="margin-inline-start: 6px;">حذف فایل</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        const opt = document.createElement('option');
+                        opt.value = f.path;
+                        opt.textContent = `${f.filename} (${f.size_formatted})`;
+                        select.appendChild(opt);
+                    });
+                }
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="4" style="color: var(--danger); text-align: center;">خطا در دریافت لیست فایل‌ها</td></tr>';
+            }
+        }
+
+        function handleFileUpload(file) {
+            if (!file) return;
+            if (!file.name.endsWith('.gguf') && !file.name.endsWith('.bin')) {
+                alert('فقط فایل‌های با فرمت .gguf یا .bin مجاز هستند.');
+                return;
+            }
+
+            const box = document.getElementById('uploadProgressBox');
+            const bar = document.getElementById('uploadProgressBar');
+            const txt = document.getElementById('uploadProgressText');
+            const fileName = document.getElementById('uploadFileName');
+            const msg = document.getElementById('uploadStatusMsg');
+
+            box.style.display = 'block';
+            fileName.textContent = file.name;
+            msg.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/admin/upload_model', true);
+            xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    bar.style.width = `${percent}%`;
+                    txt.textContent = `${percent}% (${(e.loaded / (1024*1024)).toFixed(1)} / ${(e.total / (1024*1024)).toFixed(1)} MB)`;
+                }
+            };
+
+            xhr.onload = () => {
+                box.style.display = 'none';
+                if (xhr.status === 200) {
+                    msg.className = 'status-msg';
+                    msg.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+                    msg.style.color = '#34d399';
+                    msg.textContent = 'فایل با موفقیت آپلود شد و در دسترس است.';
+                    msg.style.display = 'block';
+                    loadGgufFiles();
+                    loadStats();
+                } else {
+                    msg.className = 'status-msg';
+                    msg.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                    msg.style.color = '#f87171';
+                    msg.textContent = `خطا در آپلود: ${xhr.responseText}`;
+                    msg.style.display = 'block';
+                }
+            };
+
+            xhr.onerror = () => {
+                box.style.display = 'none';
+                msg.className = 'status-msg';
+                msg.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                msg.style.color = '#f87171';
+                msg.textContent = 'خطا در برقراری ارتباط با سرور حین آپلود.';
+                msg.style.display = 'block';
+            };
+
+            xhr.send(formData);
+        }
+
+        async function deleteGgufFile(filename) {
+            if (!confirm(`آیا از حذف فیزیکی فایل '${filename}' مطمئن هستید؟`)) return;
+            try {
+                const res = await fetch(`/api/admin/uploaded_files/${encodeURIComponent(filename)}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    loadGgufFiles();
+                    loadStats();
+                } else {
+                    alert('خطا در حذف فایل');
+                }
+            } catch(e) {
+                alert('خطا در ارتباط با سرور');
+            }
+        }
+
+        function useGgufInStudio(path) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('create-tab').style.display = 'block';
+            document.querySelectorAll('.tab-nav-btn')[2].classList.add('active');
+
+            document.getElementById('ggufSelect').value = path;
+            const filename = path.split('/').pop().replace('.gguf', '').replace('.bin', '').toLowerCase();
+            document.getElementById('modelNameInput').value = filename;
+            updateModelfileContent();
+        }
+
+        function applyArchitecturePreset() {
+            updateModelfileContent();
+        }
+
+        function updateModelfileContent() {
+            const ggufPath = document.getElementById('ggufSelect').value || '/shared_models/your-model.gguf';
+            const preset = document.getElementById('presetSelect').value;
+            const ctx = document.getElementById('ctxSelect').value;
+            const sysPrompt = document.getElementById('modelSystemPromptInput').value;
+
+            let content = `FROM ${ggufPath}\n\n`;
+            content += `PARAMETER num_ctx ${ctx}\n`;
+            content += `PARAMETER temperature 0.7\n`;
+
+            if (preset !== 'custom' && architectureTemplates[preset]) {
+                content += `${architectureTemplates[preset].stop}\n\n`;
+                content += `${architectureTemplates[preset].template}\n\n`;
+            }
+
+            if (sysPrompt.trim()) {
+                content += `SYSTEM """${sysPrompt.trim()}"""\n`;
+            }
+
+            document.getElementById('modelfileContentTextarea').value = content;
+        }
+
+        async function submitCreateModel() {
+            const name = document.getElementById('modelNameInput').value.trim();
+            const content = document.getElementById('modelfileContentTextarea').value.trim();
+            const msg = document.getElementById('createStatusMsg');
+            const btn = document.getElementById('btnCreateModel');
+
+            if (!name || !content) {
+                alert('نام مدل و محتوای Modelfile الزامی است.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>در حال ایجاد مدل در Ollama... (لطفاً منتظر بمانید)</span>';
+            msg.className = 'status-msg';
+            msg.style.backgroundColor = 'rgba(59, 130, 246, 0.15)';
+            msg.style.color = '#60a5fa';
+            msg.textContent = 'در حال ساخت مدل در موتور Ollama... این عملیات ممکن است ۱ الی چند دقیقه طول بکشد.';
+            msg.style.display = 'block';
+
+            try {
+                const res = await fetch('/api/admin/create_model', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        model_name: name,
+                        modelfile_content: content
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    msg.style.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+                    msg.style.color = '#34d399';
+                    msg.textContent = `مدل '${name}' با موفقیت در Ollama ایجاد شد و آماده استفاده در چت است!`;
+                    loadOllamaModels();
+                    loadStats();
+                } else {
+                    msg.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                    msg.style.color = '#f87171';
+                    msg.textContent = `خطا در ایجاد مدل: ${data.detail || JSON.stringify(data)}`;
+                }
+            } catch(e) {
+                msg.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                msg.style.color = '#f87171';
+                msg.textContent = 'خطا در برقراری ارتباط با سرور.';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>ساخت و بارگذاری مدل در Ollama</span>';
+            }
+        }
+
+        async function loadUsers() {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">در حال دریافت کاربران...</td></tr>';
+
+            try {
+                const res = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const users = await res.json();
+                    tbody.innerHTML = '';
+                    users.forEach(u => {
+                        const tr = document.createElement('tr');
+                        const isAdm = u.role === 'admin';
+                        const dateStr = u.created_at ? u.created_at.substring(0, 10) : '-';
+                        tr.innerHTML = `
+                            <td>${u.id}</td>
+                            <td><strong>${u.username}</strong></td>
+                            <td><span class="badge-status ${isAdm ? 'badge-admin' : 'badge-success'}">${u.role.toUpperCase()}</span></td>
+                            <td>${dateStr}</td>
+                            <td>
+                                <button class="btn-table-action" onclick="toggleUserRole('${u.username}', '${isAdm ? 'user' : 'admin'}')">
+                                    ${isAdm ? 'تبدیل به کاربر عادی' : 'ارتقا به مدیر'}
+                                </button>
+                                <button class="btn-table-del" onclick="deleteUser('${u.username}')" style="margin-inline-start: 6px;">حذف کاربر</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color: var(--danger); text-align: center;">خطا در دریافت لیست کاربران</td></tr>';
+            }
+        }
+
+        async function toggleUserRole(username, newRole) {
+            try {
+                const res = await fetch(`/api/admin/users/${username}/role`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ role: newRole })
+                });
+                if (res.ok) {
+                    loadUsers();
+                } else {
+                    const d = await res.json();
+                    alert(d.detail || 'خطا در تغییر نقش');
+                }
+            } catch(e) {
+                alert('خطا در ارتباط');
+            }
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`آیا از حذف کاربر '${username}' مطمئن هستید؟`)) return;
+            try {
+                const res = await fetch(`/api/admin/users/${username}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    loadUsers();
+                } else {
+                    const d = await res.json();
+                    alert(d.detail || 'خطا در حذف کاربر');
+                }
+            } catch(e) {
+                alert('خطا در ارتباط');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('user_role');
+            window.location.href = '/';
+        }
+
+        init();
+    </script>
+</body>
+</html>
